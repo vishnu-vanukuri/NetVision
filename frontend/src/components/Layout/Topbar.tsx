@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BookOpen, Menu, Moon, Search, Sun, Wifi, WifiOff } from 'lucide-react';
-import { api } from '../../api/client';
+import { API_ORIGIN, api } from '../../api/client';
 import { useApp } from '../../context/AppContext';
 import type { InterviewQA, ModuleId } from '../../types';
 
@@ -132,7 +132,7 @@ export const Topbar: React.FC<TopbarProps> = ({ onOpenMobile }) => {
         </div>
 
         <a
-          href="http://127.0.0.1:8000/docs"
+          href={API_ORIGIN ? `${API_ORIGIN}/docs` : 'http://127.0.0.1:8000/docs'}
           target="_blank"
           rel="noreferrer"
           className="hidden items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 md:flex"

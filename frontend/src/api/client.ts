@@ -12,7 +12,13 @@ import type {
   UserPreferences,
 } from '../types';
 
-const API_BASE = '/api';
+const rawApiHost = import.meta.env.VITE_API_HOST as string | undefined;
+export const API_ORIGIN = rawApiHost
+  ? rawApiHost.startsWith('http')
+    ? rawApiHost.replace(/\/+$/, '')
+    : `https://${rawApiHost.replace(/\/+$/, '')}`
+  : '';
+const API_BASE = `${API_ORIGIN}/api`;
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {

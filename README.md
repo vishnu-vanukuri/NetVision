@@ -105,3 +105,16 @@ npm run dev
 cd netvision/frontend
 npm run build
 ```
+
+---
+
+## Deploy on Render (Blueprint)
+
+This repository includes a `render.yaml` Blueprint at the root for one-click deployment on [Render](https://render.com):
+
+1. Push this repository to GitHub.
+2. In the Render Dashboard, click **New +** → **Blueprint** and select your `NetVision` repository.
+3. Render automatically provisions two free-tier services from `render.yaml`:
+   - **`netvision-api`** (Python Web Service running FastAPI + Uvicorn with `/api/health` health check).
+   - **`netvision-web`** (Static Site serving `frontend/dist` with `VITE_API_HOST` automatically wired to `netvision-api` and SPA rewrite `/* -> /index.html`).
+

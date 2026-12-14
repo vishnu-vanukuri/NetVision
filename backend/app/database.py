@@ -1,11 +1,12 @@
 """SQLite database management and initial seed data for NetVision."""
 
 import json
+import os
 import sqlite3
 from pathlib import Path
 from typing import Any, Dict, List
 
-DB_PATH = Path(__file__).resolve().parent.parent / "netvision.db"
+DB_PATH = Path(os.environ.get("NETVISION_DB_PATH", str(Path(__file__).resolve().parent.parent / "netvision.db")))
 
 
 def get_connection() -> sqlite3.Connection:
