@@ -36,19 +36,30 @@ export const DnsDhcpSimulator: React.FC = () => {
     steps: Array<{ step: number; phase: string; from: string; to: string; message: string; detail: string }>;
   } | null>(null);
   const [dhcpVisibleSteps, setDhcpVisibleSteps] = useState(0);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const runDns = async () => {
-    const res = await api.simulateDns({ domain, record_type: recordType });
-    setDnsRes(res);
-    setDnsVisibleSteps(1);
-    markModuleCompleted('dns-dhcp');
+    setErrorMsg('');
+    try {
+      const res = await api.simulateDns({ domain, record_type: recordType });
+      setDnsRes(res);
+      setDnsVisibleSteps(1);
+      markModuleCompleted('dns-dhcp');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to reach DNS API');
+    }
   };
 
   const runDhcp = async () => {
-    const res = await api.simulateDhcp({ client_name: clientName, client_mac: clientMac, subnet });
-    setDhcpRes(res);
-    setDhcpVisibleSteps(1);
-    markModuleCompleted('dns-dhcp');
+    setErrorMsg('');
+    try {
+      const res = await api.simulateDhcp({ client_name: clientName, client_mac: clientMac, subnet });
+      setDhcpRes(res);
+      setDhcpVisibleSteps(1);
+      markModuleCompleted('dns-dhcp');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to reach DHCP API');
+    }
   };
 
   useEffect(() => {
@@ -79,6 +90,10 @@ export const DnsDhcpSimulator: React.FC = () => {
           Trace how DNS resolves human-friendly domain names into IPs, and how DHCP automatically assigns IPs via DORA.
         </p>
       </div>
+
+      {errorMsg && (
+        <div className="rounded-xl bg-rose-500/15 px-4 py-2.5 text-xs font-medium text-rose-400">{errorMsg}</div>
+      )}
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         {/* DNS Simulator */}

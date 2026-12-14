@@ -12,11 +12,13 @@ import type {
   UserPreferences,
 } from '../types';
 
-const rawApiHost = import.meta.env.VITE_API_HOST as string | undefined;
+const rawApiHost = (import.meta.env.VITE_API_HOST as string | undefined)?.trim();
 export const API_ORIGIN = rawApiHost
-  ? rawApiHost.startsWith('http')
+  ? rawApiHost.startsWith('http://') || rawApiHost.startsWith('https://')
     ? rawApiHost.replace(/\/+$/, '')
-    : `https://${rawApiHost.replace(/\/+$/, '')}`
+    : rawApiHost.includes('.') || rawApiHost.startsWith('localhost')
+    ? `https://${rawApiHost.replace(/\/+$/, '')}`
+    : `https://${rawApiHost.replace(/\/+$/, '')}.onrender.com`
   : '';
 const API_BASE = `${API_ORIGIN}/api`;
 

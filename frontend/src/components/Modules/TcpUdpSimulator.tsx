@@ -22,18 +22,24 @@ export const TcpUdpSimulator: React.FC = () => {
   const [result, setResult] = useState<TcpUdpResult | null>(null);
   const [visibleSteps, setVisibleSteps] = useState(0);
   const [animating, setAnimating] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const runSimulation = async (proto = protocol, scen = scenario) => {
-    const res = await api.simulateTcpUdp({
-      protocol: proto,
-      scenario: scen,
-      packet_count: packetCount,
-      drop_rate_percent: dropRate,
-    });
-    setResult(res);
-    setVisibleSteps(1);
-    setAnimating(true);
-    markModuleCompleted('tcp-udp');
+    setErrorMsg('');
+    try {
+      const res = await api.simulateTcpUdp({
+        protocol: proto,
+        scenario: scen,
+        packet_count: packetCount,
+        drop_rate_percent: dropRate,
+      });
+      setResult(res);
+      setVisibleSteps(1);
+      setAnimating(true);
+      markModuleCompleted('tcp-udp');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to reach simulation API');
+    }
   };
 
   useEffect(() => {
@@ -80,6 +86,10 @@ export const TcpUdpSimulator: React.FC = () => {
           <RotateCcw className="h-3.5 w-3.5" /> Reset Simulation
         </button>
       </div>
+
+      {errorMsg && (
+        <div className="rounded-xl bg-rose-500/15 px-4 py-2.5 text-xs font-medium text-rose-400">{errorMsg}</div>
+      )}
 
       {/* Controls */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">

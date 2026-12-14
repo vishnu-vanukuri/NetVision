@@ -34,6 +34,7 @@ export const NetworkSecurityLab: React.FC = () => {
   const [ruleProto, setRuleProto] = useState<'TCP' | 'UDP' | 'ICMP' | 'ANY'>('TCP');
   const [ruleSrc, setRuleSrc] = useState('ANY');
   const [rulePort, setRulePort] = useState('8080');
+  const [errorMsg, setErrorMsg] = useState('');
 
   const loadAll = () => {
     api.getFirewallRules().then((r) => setRules(r.rules)).catch(() => {});
@@ -46,14 +47,19 @@ export const NetworkSecurityLab: React.FC = () => {
 
   const handleTestPacket = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    const res = await api.testFirewallPacket({
-      source_ip: srcIp,
-      dest_ip: dstIp,
-      protocol,
-      dest_port: port,
-    });
-    setTestResult(res);
-    markModuleCompleted('security');
+    setErrorMsg('');
+    try {
+      const res = await api.testFirewallPacket({
+        source_ip: srcIp,
+        dest_ip: dstIp,
+        protocol,
+        dest_port: port,
+      });
+      setTestResult(res);
+      markModuleCompleted('security');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to reach Security API');
+    }
   };
 
   const handleCreateRule = async (e: React.FormEvent) => {
@@ -105,6 +111,10 @@ export const NetworkSecurityLab: React.FC = () => {
           <RotateCcw className="h-3.5 w-3.5" /> Reset Firewall Rules
         </button>
       </div>
+
+      {errorMsg && (
+        <div className="rounded-xl bg-rose-500/15 px-4 py-2.5 text-xs font-medium text-rose-400">{errorMsg}</div>
+      )}
 
       {/* Firewall Rules + Packet Tester */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

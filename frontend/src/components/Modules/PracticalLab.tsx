@@ -23,7 +23,8 @@ export const PracticalLab: React.FC = () => {
     markModuleCompleted('lab');
     setStructuredSteps([]);
 
-    if (tab === 'ping') {
+    try {
+      if (tab === 'ping') {
       const res = await api.labPing({ target, count: 4 });
       setOutputLines([
         `$ ${res.command}`,
@@ -73,8 +74,11 @@ export const PracticalLab: React.FC = () => {
         `$ l2-l3-forward-trace 192.168.1.10 -> 10.0.0.50`,
         ...res.steps.map((s, idx) => `[${idx + 1}] ${s.layer} @ ${s.device}: ${s.action}`),
       ]);
-      setStructuredSteps(res.steps.map((s) => ({ title: `${s.layer} — ${s.device}`, detail: s.action })));
-      setExplanation(res.summary);
+        setStructuredSteps(res.steps.map((s) => ({ title: `${s.layer} — ${s.device}`, detail: s.action })));
+        setExplanation(res.summary);
+      }
+    } catch (err) {
+      setOutputLines([`Error: ${err instanceof Error ? err.message : 'Unable to reach Lab API'}`]);
     }
   };
 
